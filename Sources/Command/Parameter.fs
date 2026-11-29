@@ -113,4 +113,4 @@ type ParameterCollection([<ParamArray>] parameters: Parameter array) =
   /// Removes the parameter with the specified name from this collection.
   member this.RemoveAt(name: string) =
     try this.IndexOf name |> this.RemoveAt
-    with :? ArgumentOutOfRangeException as ex -> raise (KeyNotFoundException(Parameter.NormalizeName name, ex))
+    with :? ArgumentOutOfRangeException as ex -> raise (KeyNotFoundException(name, ex))
