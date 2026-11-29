@@ -67,6 +67,11 @@ type Parameter(name: string, ?value: objnull) =
 type ParameterCollection([<ParamArray>] parameters: Parameter array) =
   inherit ResizeArray<Parameter>(parameters)
 
+  /// Searches for a parameter that has the specified name, and returns the first occurrence.
+  static let findByName (name: string): Parameter -> bool =
+    let normalizedName = Parameter.NormalizeName name
+    fun parameter -> parameter.Name = normalizedName
+
   /// Creates a new parameter collection from the specified sequence of parameters.
   new(parameters: Parameter seq) =
     ParameterCollection(Array.ofSeq parameters)
@@ -81,9 +86,8 @@ type ParameterCollection([<ParamArray>] parameters: Parameter array) =
 
   /// Gets the parameter with the specified name.
   member this.Item with get(name: string) =
-    let normalizedName = Parameter.NormalizeName name
-    match this.Find(fun parameter -> parameter.Name = normalizedName) with
-    | Null -> raise (KeyNotFoundException normalizedName)
+    match this.Find(findByName name) with
+    | Null -> raise (KeyNotFoundException name)
     | NonNull parameter -> parameter
 
   /// Adds a new named parameter to the end of this collection.
@@ -100,13 +104,11 @@ type ParameterCollection([<ParamArray>] parameters: Parameter array) =
 
   /// Gets a value indicating whether a parameter in this collection has the specified name.
   member this.Contains(name: string): bool =
-    let normalizedName = Parameter.NormalizeName name
-    this.Exists(fun parameter -> parameter.Name = normalizedName)
+    this.Exists(findByName name)
 
   /// Returns the index of the parameter with the specified name.
   member this.IndexOf(name: string): int =
-    let normalizedName = Parameter.NormalizeName name
-    this.FindIndex(fun parameter -> parameter.Name = normalizedName)
+    this.FindIndex(findByName name)
 
   /// Removes the parameter with the specified name from this collection.
   member this.RemoveAt(name: string) =

@@ -26,6 +26,10 @@ type OrderHintCollection([<ParamArray>] orderHints: OrderHint array) =
   /// The regular expression used to remove the sort order.
   static let sortOrderPattern = Regex(@" (ASC|DESC)$", RegexOptions.IgnoreCase)
 
+  /// Searches for an order hint that has the specified column name, and returns the first occurrence.
+  static let findByColumn (column: string): OrderHint -> bool =
+    fun orderHint -> orderHint.Column.Equals(column, StringComparison.OrdinalIgnoreCase)
+
   /// Creates a new order hint collection from the specified sequence of order hints.
   new(orderHints: OrderHint seq) =
     OrderHintCollection(Array.ofSeq orderHints)
@@ -40,7 +44,7 @@ type OrderHintCollection([<ParamArray>] orderHints: OrderHint array) =
 
   /// Gets the order hint with the specified column name.
   member this.Item with get(column: string) =
-    match this.Find(fun orderHint -> orderHint.Column.Equals(column, StringComparison.OrdinalIgnoreCase)) with
+    match this.Find(findByColumn column) with
     | Null -> raise (KeyNotFoundException column)
     | NonNull orderHint -> orderHint
 
@@ -53,11 +57,11 @@ type OrderHintCollection([<ParamArray>] orderHints: OrderHint array) =
 
   /// Gets a value indicating whether an order hint in this collection has the specified column name.
   member this.Contains(column: string): bool =
-    this.Exists(fun orderHint -> orderHint.Column.Equals(column, StringComparison.OrdinalIgnoreCase))
+    this.Exists(findByColumn column)
 
   /// Returns the index of the order hint with the specified column name.
   member this.IndexOf(column: string): int =
-    this.FindIndex(fun orderHint -> orderHint.Column.Equals(column, StringComparison.OrdinalIgnoreCase))
+    this.FindIndex(findByColumn column)
 
   /// Creates a new collection from the specified string.
   static member Parse(value: string): OrderHintCollection =
