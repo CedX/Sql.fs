@@ -19,6 +19,10 @@ module QueryFirstExtensions =
     member this.QueryFirst<'T>(command: string, ?parameters: (string * objnull) seq): 'T option =
       this.QueryFirst<'T>(Command command, ParameterCollection(defaultArg parameters Seq.empty))
 
+    /// Executes a parameterized SQL query and returns the first row.
+    member this.QueryFirst<'T>(command: string, parameters: objnull seq): 'T option =
+      this.QueryFirst<'T>(Command command, ParameterCollection parameters)
+
   type DbConnection with
     /// Executes a parameterized SQL query and returns the first row.
     member this.AsyncQueryFirst<'T>(command: Command, ?parameters: ParameterCollection): Async<'T option> = async {
@@ -33,3 +37,7 @@ module QueryFirstExtensions =
     /// Executes a parameterized SQL query and returns the first row.
     member this.AsyncQueryFirst<'T>(command: string, ?parameters: (string * objnull) seq): Async<'T option> =
       this.AsyncQueryFirst<'T>(Command command, ParameterCollection(defaultArg parameters Seq.empty))
+
+    /// Executes a parameterized SQL query and returns the first row.
+    member this.AsyncQueryFirst<'T>(command: string, parameters: objnull seq): Async<'T option> =
+      this.AsyncQueryFirst<'T>(Command command, ParameterCollection parameters)

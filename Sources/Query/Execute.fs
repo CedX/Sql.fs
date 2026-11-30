@@ -20,6 +20,11 @@ module QueryExecuteExtensions =
     member this.Execute(command: string, ?parameters: (string * objnull) seq): int =
       this.Execute(Command command, ParameterCollection(defaultArg parameters Seq.empty))
 
+    /// Executes a parameterized SQL statement.
+    /// Returns the number of rows affected.
+    member this.Execute(command: string, parameters: objnull seq): int =
+      this.Execute(Command command, ParameterCollection parameters)
+
   type DbConnection with
     /// Executes a parameterized SQL statement.
     /// Returns the number of rows affected.
@@ -34,3 +39,8 @@ module QueryExecuteExtensions =
     /// Returns the number of rows affected.
     member this.AsyncExecute(command: string, ?parameters: (string * objnull) seq): Async<int> =
       this.AsyncExecute(Command command, ParameterCollection(defaultArg parameters Seq.empty))
+
+    /// Executes a parameterized SQL statement.
+    /// Returns the number of rows affected.
+    member this.AsyncExecute(command: string, parameters: objnull seq): Async<int> =
+      this.AsyncExecute(Command command, ParameterCollection parameters)

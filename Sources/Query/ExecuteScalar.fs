@@ -21,6 +21,11 @@ module QueryExecuteScalarExtensions =
     member this.ExecuteScalar<'T>(command: string, ?parameters: (string * objnull) seq): 'T =
       this.ExecuteScalar<'T>(Command command, ParameterCollection(defaultArg parameters Seq.empty))
 
+    /// Executes a parameterized SQL query that selects a single value.
+    /// Returns the first column of the first row.
+    member this.ExecuteScalar<'T>(command: string, parameters: objnull seq): 'T =
+      this.ExecuteScalar<'T>(Command command, ParameterCollection parameters)
+
   type DbConnection with
     /// Executes a parameterized SQL query that selects a single value.
     /// Returns the first column of the first row.
@@ -36,3 +41,8 @@ module QueryExecuteScalarExtensions =
     /// Returns the first column of the first row.
     member this.AsyncExecuteScalar<'T>(command: string, ?parameters: (string * objnull) seq): Async<'T> =
       this.AsyncExecuteScalar<'T>(Command command, ParameterCollection(defaultArg parameters Seq.empty))
+
+    /// Executes a parameterized SQL query that selects a single value.
+    /// Returns the first column of the first row.
+    member this.AsyncExecuteScalar<'T>(command: string, parameters: objnull seq): Async<'T> =
+      this.AsyncExecuteScalar<'T>(Command command, ParameterCollection parameters)
