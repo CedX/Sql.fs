@@ -76,7 +76,7 @@ type CommandBuilderTests() =
     parameter.Value |> Should.be 1_000
 
     // It should allow selecting a specific set of columns.
-    let command, _ = builder.GetFindCommand<Character>(character.Id, [| "firstName" |])
+    let command = fst (builder.GetFindCommand<Character>(character.Id, [| "firstName" |]))
     command.Text |> Should.startWith @"SELECT ""firstName"""
     command.Text |> Should.notContainString "gender"
     command.Text |> Should.notContainString "lastName"
@@ -97,14 +97,14 @@ type CommandBuilderTests() =
     Should.beEmpty parameters
 
     // It should allow sorting the results by a specific set of columns.
-    let command, _ = builder.GetFindAllCommand<Character>(OrderHintCollection ["gender", Ascending; "fullName", Descending])
+    let command = fst (builder.GetFindAllCommand<Character>(OrderHintCollection ["gender", Ascending; "fullName", Descending]))
     command.Text |> Should.startWith @"SELECT """
     command.Text |> Should.notContainString "*"
     command.Text |> Should.containString @"FROM ""main"".""Characters"""
     command.Text |> Should.endWith @"ORDER BY ""gender"" ASC, ""fullName"" DESC"
 
     // It should allow selecting a specific set of columns.
-    let command, _ = builder.GetFindAllCommand<Character>(columns = [| "firstName"|])
+    let command = fst (builder.GetFindAllCommand<Character>(columns = [| "firstName"|]))
     command.Text |> Should.startWith @"SELECT ""firstName"""
     command.Text |> Should.notContainString "gender"
     command.Text |> Should.notContainString "lastName"
@@ -141,7 +141,7 @@ type CommandBuilderTests() =
     parameters["lastName"].Value |> Should.be ""
 
     // It should allow updating a specific set of columns.
-    let _, parameters = builder.GetUpdateCommand(character, [| "firstName" |])
+    let parameters = snd (builder.GetUpdateCommand(character, [| "firstName" |]))
     parameters.Count |> Should.be 2
     parameters["ID"].Value |> Should.be 1_000
     parameters["firstName"].Value |> Should.be "Cédric"
