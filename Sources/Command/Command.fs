@@ -39,6 +39,9 @@ type CommandBuilder() =
   /// The regular expression used to normalize the queries.
   static let whiteSpacePattern = Regex @"\s+"
 
+  /// Normalizes the specified command text.
+  static let normalizeCommand (text: string) = whiteSpacePattern.Replace(text, " ").Trim()
+
   /// The position of the catalog name in a qualified table name.
   member val CatalogLocation = CatalogLocation.Start with get, set
 
@@ -119,7 +122,7 @@ type CommandBuilder() =
       (if this.UsePositionalParameters then "?1" else this.GetParameterName idColumn),
       this.GetParameterValue(entity, idColumn))
 
-    let text = CommandBuilder.NormalizeCommand $"""
+    let text = normalizeCommand $"""
       DELETE FROM {this.GetTableName table}
       WHERE {this.QuoteIdentifier idColumn.Name} = {if this.UsePositionalParameters then "?" else parameter.Name}
       """
@@ -141,7 +144,7 @@ type CommandBuilder() =
     let idColumn = match table.IdentityColumn with Some column -> column | None -> invalidOp "The identity column could not be found."
 
     let parameter = Parameter((if this.UsePositionalParameters then "?1" else this.GetParameterName idColumn), id)
-    let text = CommandBuilder.NormalizeCommand $"""
+    let text = normalizeCommand $"""
       SELECT 1
       FROM {this.GetTableName table}
       WHERE {this.QuoteIdentifier idColumn.Name} = {if this.UsePositionalParameters then "?" else parameter.Name}
@@ -164,7 +167,7 @@ type CommandBuilder() =
     if not (fields.Contains idColumn.Name) then fields.Add idColumn.Name
 
     let parameter = Parameter((if this.UsePositionalParameters then "?1" else this.GetParameterName idColumn), id)
-    let text = CommandBuilder.NormalizeCommand $"""
+    let text = normalizeCommand $"""
       SELECT {fields |> Seq.map this.QuoteIdentifier |> String.concat ", "}
       FROM {this.GetTableName table}
       WHERE {this.QuoteIdentifier idColumn.Name} = {if this.UsePositionalParameters then "?" else parameter.Name}
@@ -194,7 +197,7 @@ type CommandBuilder() =
         |> Seq.map (fun orderHint -> $"""{this.QuoteIdentifier orderHint.Column} {if orderHint.SortOrder = Descending then "DESC" else "ASC"}""")
         |> String.concat ", "
 
-    let text = CommandBuilder.NormalizeCommand $"""
+    let text = normalizeCommand $"""
       SELECT {fields |> Seq.map this.QuoteIdentifier |> String.concat ", "}
       FROM {this.GetTableName table}
       ORDER BY {orderBy}
@@ -208,7 +211,7 @@ type CommandBuilder() =
     let idColumn = match table.IdentityColumn with Some column -> column | None -> invalidOp "The identity column could not be found."
 
     let fields = table.Columns.Values |> Seq.filter (fun column -> column.CanRead && not column.IsComputed) |> Seq.toArray
-    let text = CommandBuilder.NormalizeCommand $"""
+    let text = normalizeCommand $"""
       INSERT INTO {this.GetTableName table} ({fields |> Seq.map (fun field -> this.QuoteIdentifier field.Name) |> String.concat ", "})
       VALUES ({fields |> Seq.map (fun field -> if this.UsePositionalParameters then "?" else this.GetParameterName field) |> String.concat ", "})
       {if this.SupportsReturningClause then $"RETURNING {this.QuoteIdentifier idColumn.Name}" else $"; SELECT {this.LastInsertIdFunction};"}
@@ -236,7 +239,7 @@ type CommandBuilder() =
       $"""{this.QuoteIdentifier field.Name} = {if this.UsePositionalParameters then "?" else this.GetParameterName field}"""
 
     let fields = columns |> Seq.filter (fun column -> column.CanRead && not column.IsComputed) |> Seq.toArray
-    let text = CommandBuilder.NormalizeCommand $"""
+    let text = normalizeCommand $"""
       UPDATE {this.GetTableName table}
       SET {fields |> Seq.map formatAssignment |> String.concat ", "}
       WHERE {this.QuoteIdentifier idColumn.Name} = {if this.UsePositionalParameters then "?" else this.GetParameterName idColumn}
@@ -261,10 +264,6 @@ type CommandBuilder() =
     if identifier.StartsWith(this.QuotePrefix, StringComparison.Ordinal) then identifier <- identifier[this.QuotePrefix.Length..]
     if identifier.EndsWith(this.QuoteSuffix, StringComparison.Ordinal) then identifier <- identifier.Substring(0, identifier.Length - this.QuoteSuffix.Length)
     identifier.Replace(this.QuoteSuffix + this.QuoteSuffix, this.QuoteSuffix)
-
-  /// Normalizes the specified command text.
-  static member internal NormalizeCommand(text: string): string =
-    whiteSpacePattern.Replace(text, " ").Trim()
 
   /// Returns the parameter name corresponding to the specified column.
   member private this.GetParameterName(column: ColumnInfo): string =
