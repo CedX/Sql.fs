@@ -9,7 +9,7 @@ open System.Globalization
 open System.Runtime.CompilerServices
 
 /// Maps data records to entity objects.
-type Mapper private () =
+type Mapper private() =
 
   /// The mapping between the entity types and their associated database tables.
   static let mapping = ConcurrentDictionary<Type, TableInfo>()
