@@ -14,6 +14,28 @@ type Mapper private () =
   /// The mapping between the entity types and their associated database tables.
   static let mapping = ConcurrentDictionary<Type, TableInfo>()
 
+  /// Gets the equivalent value of the specified type corresponding to a given non-`NULL` value.
+  static let getNonNullEquivalent (value: obj) (conversionType: Type): obj =
+    let targetType = Nullable.GetUnderlyingType conversionType |> defaultIfNull conversionType
+    if targetType.IsInstanceOfType value then
+      value
+    elif targetType.IsEnum then
+      match value with
+      | :? string as stringValue -> Enum.Parse(targetType, stringValue, ignoreCase = true)
+      | enumValue -> Enum.ToObject(targetType, Convert.ChangeType(enumValue, Enum.GetUnderlyingType targetType, CultureInfo.InvariantCulture))
+    else
+      Convert.ChangeType(value, targetType, CultureInfo.InvariantCulture)
+
+  /// Gets the equivalent value of the specified type corresponding to a `NULL` value.
+  static let getNullEquivalent (isNullable: bool) (conversionType: Type): objnull =
+    let nullableType = Nullable.GetUnderlyingType conversionType
+    let targetType = nullableType |> defaultIfNull conversionType
+
+    if not (isNull nullableType) then null
+    elif targetType.IsValueType then RuntimeHelpers.GetUninitializedObject targetType
+    elif targetType = typeof<string> then if isNullable then null else ""
+    else if isNullable then null else Activator.CreateInstance targetType
+
   /// The singleton instance of the data mapper.
   static member val Instance = Mapper()
 
@@ -21,9 +43,9 @@ type Mapper private () =
   /// The `isNullable` argument indicates whether the specified conversion type is nullable.
   member _.ChangeType(value: objnull, conversionType: Type, ?isNullable: bool): objnull =
     match value with
-    | null -> Mapper.GetNullEquivalent(conversionType, defaultArg isNullable false)
-    | nullValue when Convert.IsDBNull nullValue -> Mapper.GetNullEquivalent(conversionType, defaultArg isNullable false)
-    | nonNullValue -> Mapper.GetNonNullEquivalent(nonNullValue, conversionType)
+    | null -> conversionType |> getNullEquivalent (defaultArg isNullable false)
+    | nullValue when Convert.IsDBNull nullValue -> conversionType |> getNullEquivalent (defaultArg isNullable false)
+    | nonNullValue -> conversionType |> getNonNullEquivalent nonNullValue
 
   /// Converts the specified object into an equivalent value of the specified type.
   /// The `isNullable` argument indicates whether the specified conversion type is nullable.
@@ -140,25 +162,3 @@ type Mapper private () =
       let value = record[index]
       properties.Add((record.GetName index, if Convert.IsDBNull value then null else value))
     Mapper.SplitOn(properties, fields)
-
-  /// Gets the equivalent value of the specified type corresponding to a given non-`NULL` value.
-  static member private GetNonNullEquivalent(value: obj, conversionType: Type): obj =
-    let targetType = Nullable.GetUnderlyingType conversionType |> defaultIfNull conversionType
-    if targetType.IsInstanceOfType value then
-      value
-    elif targetType.IsEnum then
-      match value with
-      | :? string as stringValue -> Enum.Parse(targetType, stringValue, ignoreCase = true)
-      | enumValue -> Enum.ToObject(targetType, Convert.ChangeType(enumValue, Enum.GetUnderlyingType targetType, CultureInfo.InvariantCulture))
-    else
-      Convert.ChangeType(value, targetType, CultureInfo.InvariantCulture)
-
-  /// Gets the equivalent value of the specified type corresponding to a `NULL` value.
-  static member private GetNullEquivalent(conversionType: Type, isNullable: bool): objnull =
-    let nullableType = Nullable.GetUnderlyingType conversionType
-    let targetType = nullableType |> defaultIfNull conversionType
-
-    if not (isNull nullableType) then null
-    elif targetType.IsValueType then RuntimeHelpers.GetUninitializedObject targetType
-    elif targetType = typeof<string> then if isNullable then null else ""
-    else if isNullable then null else Activator.CreateInstance targetType
