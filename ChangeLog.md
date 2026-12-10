@@ -3,6 +3,7 @@
 ## Version [2027.1.0](https://github.com/CedX/Sql.fs/compare/v2026.12.1...v2027.1.0)
 - Raised the required target framework.
 - Dropped support for properties of type `'T option`.
+- The `text` parameter of the `Command` constructor is now optional.
 - Transformed the `OrderHint` class into a record.
 - Renamed the `OrderHintCollection.AddOrderHint` method to `Add`.
 - Renamed the `ParameterCollection.AddParameter` method to `Add`.
