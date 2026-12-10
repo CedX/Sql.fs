@@ -1,11 +1,11 @@
 # Changelog
 
 ## Version [2027.1.0](https://github.com/CedX/Sql.fs/compare/v2026.12.1...v2027.1.0)
-- Dropped support for properties of type `'T option`.
 - Raised the required target framework.
+- Dropped support for properties of type `'T option`.
+- Transformed the `OrderHint` class into a record.
 - Renamed the `OrderHintCollection.AddOrderHint` method to `Add`.
 - Renamed the `ParameterCollection.AddParameter` method to `Add`.
-- Transformed the `OrderHint` class into a record.
 - Added the `Parse` and `ToString` methods to the `OrderHintCollection` class.
 
 ## Version [2026.12.1](https://github.com/CedX/Sql.fs/compare/v2026.12.0...v2026.12.1)
