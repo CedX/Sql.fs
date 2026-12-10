@@ -23,7 +23,7 @@ type OrderHintCollectionTests() =
     orderHint.SortOrder |> Should.be Descending
 
     // It should create a collection from a list of order hints.
-    let collection = OrderHintCollection({ Column = "ID"; SortOrder = Descending }, { Column = "Name"; SortOrder = Ascending})
+    let collection = OrderHintCollection({ Column = "ID"; SortOrder = Descending }, { Column = "Name"; SortOrder = Ascending })
     collection.Count |> Should.be 2
 
     let orderHint = Seq.last collection
