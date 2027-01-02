@@ -21,7 +21,7 @@ type Parameter(name: string, ?value: objnull) =
 
   /// The parameter name.
   member _.Name
-    with get() = parameterName
+    with get(): string = parameterName
     and set(value: string) = parameterName <- Parameter.NormalizeName value
 
   /// Indicates the precision of numeric parameters.
@@ -36,7 +36,7 @@ type Parameter(name: string, ?value: objnull) =
   /// The parameter value.
   [<NotNull>]
   member _.Value
-    with get() = parameterValue
+    with get(): objnull = parameterValue
     and set(value: objnull) = parameterValue <- Parameter.NormalizeValue value
 
   /// Converts this parameter into an `IDbDataParameter` object.
@@ -85,7 +85,7 @@ type ParameterCollection([<ParamArray>] parameters: Parameter array) =
     ParameterCollection(parameters |> Seq.mapi (fun index value -> Parameter($"?{index + 1}", value)) |> Array.ofSeq)
 
   /// Gets the parameter with the specified name.
-  member this.Item with get(name: string) =
+  member this.Item with get(name: string): Parameter =
     match this.Find(findByName name) with
     | Null -> raise (KeyNotFoundException name)
     | NonNull parameter -> parameter

@@ -43,7 +43,7 @@ type OrderHintCollection([<ParamArray>] orderHints: OrderHint array) =
     OrderHintCollection(columns |> Seq.map(fun column -> { Column = column; SortOrder = Ascending }) |> Array.ofSeq)
 
   /// Gets the order hint with the specified column name.
-  member this.Item with get(column: string) =
+  member this.Item with get(column: string): OrderHint =
     match this.Find(findByColumn column) with
     | Null -> raise (KeyNotFoundException column)
     | NonNull orderHint -> orderHint
